@@ -11,11 +11,12 @@ This repository simulates IoT sensors for the Rideau Canal monitoring system. Th
 - Each sensor connects to IoT Hub as its own device each with their unique connection string in IoT Hub. This allows IoT Hub to show three devices sending data.
 - Values differ by a small margin that uses `random.gauss` to ensure changes are not spardic and are show meaningful real-world changes that may be observed
 
+The table below outlines some results the sensors may indicate
 | Location | Typical result | Why |
 |---|---|---|
-| Dow's Lake | Safe | ice about 34 cm, surface about -4.5 °C |
-| Fifth Avenue | Caution, sometimes Unsafe | ice about 27 cm, surface close to 0 °C |
-| NAC | Safe, sometimes Caution | ice about 31.5 cm, surface about -3 °C |
+| Dow's Lake | Safe | ice about 34 cm with surface temperature about -4.5 °C |
+| Fifth Avenue | Caution, sometimes Unsafe | ice about 27 cm with surface temperature close to 0 °C |
+| NAC | Safe, sometimes Caution | ice about 31.5 cm with surface temperature about -3 °C |
 
 ### Technologies used
 
