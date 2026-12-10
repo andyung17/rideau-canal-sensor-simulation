@@ -20,20 +20,18 @@ The table below outlines some results the sensors may indicate
 
 ### Technologies used
 
-- Python 3.9 or newer
-- [`azure-iot-device`](https://pypi.org/project/azure-iot-device/) (Azure IoT Hub Device SDK for Python)
-- [`python-dotenv`](https://pypi.org/project/python-dotenv/) (loads the connection strings from a `.env` file)
+- Python
+- https://pypi.org/project/azure-iot-device/
 
 ## 2. Prerequisites
 
-- **Python 3.9+** (`python --version`)
-- An **Azure IoT Hub** with **three registered devices** (see "Register the devices" below)
-- The **device connection string** for each device
+- Python 3.9
+- Azure IoT Hub with three registered devices
+- The device connection strings (should have three seperate ones)
 
 ### Register the devices
 
-Create one device per location in your IoT Hub (Azure Portal > IoT Hub > Devices > Add device), using these IDs
-(or change them in `config/sensor_config.json`):
+Create one device per location in your IoT Hub. Can be done in the portal or using the Azure CLI 
 
 | Location | Device ID |
 |---|---|
@@ -41,22 +39,18 @@ Create one device per location in your IoT Hub (Azure Portal > IoT Hub > Devices
 | Fifth Avenue | `fifth-avenue` |
 | NAC | `nac` |
 
-With the Azure CLI (needs the `azure-iot` extension: `az extension add --name azure-iot`):
+With the Azure CLI:
 
 ```bash
 az iot hub device-identity create --hub-name <your-hub> --device-id dows-lake
 az iot hub device-identity create --hub-name <your-hub> --device-id fifth-avenue
 az iot hub device-identity create --hub-name <your-hub> --device-id nac
-
-az iot hub device-identity connection-string show --hub-name <your-hub> --device-id dows-lake
 ```
-
-The last command prints the connection string for one device. Repeat it for each device.
 
 ## 3. Installation
 
 ```bash
-git clone https://github.com/<your-username>/rideau-canal-sensor-simulation.git
+git clone https://github.com/andyung17/rideau-canal-sensor-simulation
 cd rideau-canal-sensor-simulation
 
 python -m venv .venv
@@ -65,13 +59,6 @@ python -m venv .venv
 Activate the virtual environment:
 
 ```bash
-# macOS / Linux
-source .venv/bin/activate
-
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-
-# Windows Command Prompt
 .venv\Scripts\activate.bat
 ```
 
@@ -85,11 +72,13 @@ pip install -r requirements.txt
 
 ### Connection strings (`.env`)
 
+Copy the example environment into a `.env` file
+
 ```bash
-cp .env.example .env        # Windows PowerShell: copy .env.example .env
+cp .env.example .env
 ```
 
-Open `.env` and paste each device's connection string. `.env` is git-ignored, so your keys are never committed.
+Open `.env` and paste each device's connection string
 
 | Variable | Device |
 |---|---|
@@ -101,25 +90,23 @@ Open `.env` and paste each device's connection string. `.env` is git-ignored, so
 
 | Key | Meaning |
 |---|---|
-| `sendIntervalSeconds` | Seconds between readings (10, as the assignment requires) |
-| `reversion` | How strongly values are pulled back to the baseline each step (0 to 1; default 0.1) |
+| `sendIntervalSeconds` | Seconds between readings (10 seconds) |
+| `reversion` | How strongly values are pulled back to the baseline. This keeps each step close to resemble real variations in values |
 | `noise` | Size of the random step for each of the four metrics |
 | `sensors[].deviceId` | Must match the device ID registered in IoT Hub |
-| `sensors[].location` | Location name written into every message. Stream Analytics groups by it, so keep it exactly as is |
+| `sensors[].location` | Location name written into every message |
 | `sensors[].connectionStringEnv` | Name of the `.env` variable that holds this device's connection string |
 | `sensors[].baseline` | Starting and average value for each metric |
 
-To test other conditions (for example an Unsafe location), change a baseline, such as `iceThickness: 20`.
-
 ## 5. Usage
 
-Try it first **without Azure**. This prints readings and sends nothing:
+To try it without azure, `dry run` can be used 
 
 ```bash
 python sensor_simulator.py --dry-run
 ```
 
-Then send real data to IoT Hub:
+Then to send real data to IoT Hub with the proper connection strings:
 
 ```bash
 python sensor_simulator.py
@@ -137,18 +124,10 @@ Sending a reading from each of 3 sensors every 10s. Press Ctrl+C to stop.
 [2026-01-10T15:30:00Z] NAC           ice=31.26 cm  surface=-3.28 C  snow= 4.7 cm  air= -6.1 C
 ```
 
-Press **Ctrl+C** to stop. It prints how many messages were sent.
+Press **Ctrl+C** to stop. It prints messages that were sent to IoT Hub.
 
-| Option | Description |
-|---|---|
-| `--dry-run` | Print readings without connecting to Azure |
-| `--interval SECONDS` | Override the send interval, for quick tests (for example `--interval 2`) |
-
-**Leave it running for at least 30 minutes** so Stream Analytics has several 5-minute windows to aggregate and the
-dashboard has data for its charts.
-
-To check that data is arriving: Azure Portal > IoT Hub > **Metrics** > "Telemetry messages sent". Three devices at one reading
-every 10 seconds is 18 messages per minute.
+Note: leave it running for at least 30 minutes so Stream Analytics has several 5-minute windows to aggregate and the
+dashboard has data for its visualizations and charts.
 
 ## 6. Code structure
 
