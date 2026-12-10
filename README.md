@@ -1,6 +1,6 @@
 # Rideau Canal Sensor Simulation
 
-This repository simulates IoT sensors for the Rideau Canal monitoring system. There are Three simulated devices located in Dow's Lake, Fifth Avenue, NAC that send a JSON reading to Azure IoT Hub every 10 seconds. This uses MQTT to communicate with the IoT Hub to send data about the Canal for the NCC to know if the Canal is safe to skate.
+This repository simulates IoT sensors for the Rideau Canal monitoring system. There are Three simulated devices located in Dow's Lake, Fifth Avenue, NAC that send a JSON reading to Azure IoT Hub every 10 seconds. This uses MQTT to communicate with the IoT Hub to send JSON formatted data about the Canal for the NCC to know if the Canal is safe to skate.
 
 ## 1. Overview
 
