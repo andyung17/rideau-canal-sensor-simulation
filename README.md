@@ -1,25 +1,15 @@
 # Rideau Canal Sensor Simulation
 
-Simulated IoT sensors for the **Rideau Canal Skateway real-time monitoring system** (CST8916 final project).
-Three simulated devices (Dow's Lake, Fifth Avenue, NAC) send a JSON reading to Azure IoT Hub every 10 seconds.
-
-> This is the **sensor simulation repository**. The project documentation lives in the main repo
-> (`rideau-canal-monitoring`) and the web dashboard in `rideau-canal-dashboard`.
-
-```
-[ this simulator ] -> Azure IoT Hub -> Stream Analytics -> Cosmos DB + Blob Storage -> Dashboard
-```
+This repository simulates IoT sensors for the Rideau Canal monitoring system. There are Three simulated devices located in Dow's Lake, Fifth Avenue, NAC that send a JSON reading to Azure IoT Hub every 10 seconds. This uses MQTT to communicate with the IoT Hub to send data about the Canal for the NCC to know if the Canal is safe to skate.
 
 ## 1. Overview
 
 ### What the simulator does
 
-- Runs three simulated sensors, one per canal location.
-- Every 10 seconds, each sensor sends one reading containing ice thickness, surface temperature, snow accumulation and
-  external temperature, plus a UTC timestamp.
-- Each sensor connects to IoT Hub as its **own device** (its own connection string), so IoT Hub shows three devices sending data.
-- Values drift realistically instead of jumping around: each metric takes a small random step each time and is pulled gently
-  back toward the location's baseline. The baselines are chosen so the locations land in different safety states:
+- Runs three simulated sensors 
+- Every 10 seconds, each sensor sends readings that contain ice thickness, surface temperature, snow accumulation and external temperature
+- Each sensor connects to IoT Hub as its own device each with their unique connection string in IoT Hub. This allows IoT Hub to show three devices sending data.
+- Values differ by a small margin that uses `random.gauss` to ensure changes are not spardic and are show meaningful real-world changes that may be observed
 
 | Location | Typical result | Why |
 |---|---|---|
@@ -241,5 +231,5 @@ JSON serialization format.
 
 ## References
 
-- [Send telemetry from a device to IoT Hub (Python quickstart)](https://learn.microsoft.com/azure/iot-hub/quickstart-send-telemetry-python)
-- [azure-iot-device on PyPI](https://pypi.org/project/azure-iot-device/)
+- https://learn.microsoft.com/azure/iot-hub/quickstart-send-telemetry-python
+- https://pypi.org/project/azure-iot-device/

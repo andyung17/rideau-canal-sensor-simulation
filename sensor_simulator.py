@@ -1,13 +1,3 @@
-"""Rideau Canal sensor simulator.
-
-Simulates three IoT sensors (Dow's Lake, Fifth Avenue, NAC). Every 10 seconds each
-sensor sends one JSON reading to its own device in Azure IoT Hub:
-
-    ice thickness (cm), surface temperature (C), snow accumulation (cm), external temperature (C)
-
-Run `python sensor_simulator.py --dry-run` to print readings without connecting to Azure.
-"""
-
 import argparse
 import json
 import os
@@ -21,7 +11,6 @@ from dotenv import load_dotenv
 
 CONFIG_PATH = Path(__file__).parent / "config" / "sensor_config.json"
 
-# The four values every reading contains (also the keys used in config/sensor_config.json).
 METRICS = ("iceThickness", "surfaceTemperature", "snowAccumulation", "externalTemperature")
 
 # Ice and snow can't be negative; temperatures can.
@@ -63,7 +52,7 @@ class Sensor:
 
 def connect(sensor):
     """Open this sensor's own connection to IoT Hub, using the connection string from .env."""
-    # Imported here so --dry-run works even if the Azure SDK isn't installed yet.
+
     from azure.iot.device import IoTHubDeviceClient
 
     connection_string = os.getenv(sensor.env_var)
