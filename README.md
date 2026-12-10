@@ -203,6 +203,8 @@ Example message:
 | Messages arrive but Stream Analytics shows no output | The query must read `location` and `timestamp` exactly as spelled above, and the input must use JSON format |
 
 ## References
+- https://learn.microsoft.com/en-us/azure/iot-central/core/concepts-architecture
 - https://www.geeksforgeeks.org/python/random-gauss-function-in-python/
+- https://learn.microsoft.com/en-us/azure/iot-hub/create-connect-device?tabs=portal
 - https://learn.microsoft.com/azure/iot-hub/quickstart-send-telemetry-python
 - https://pypi.org/project/azure-iot-device/
