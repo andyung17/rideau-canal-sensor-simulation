@@ -25,7 +25,7 @@ class Sensor:
         self.location = cfg["location"]
         self.env_var = cfg["connectionStringEnv"]  # name of the .env variable holding the connection string
         self.baseline = cfg["baseline"]
-        self.noise = noise
+        self.noise = noise # variable to help with generating the next value
         self.reversion = reversion
         self.state = dict(self.baseline)  # current value of each metric
         self.client = None
@@ -49,20 +49,22 @@ class Sensor:
             **{metric: round(self.state[metric], 2) for metric in METRICS},
         }
 
-
+# Connecting to iot hub
 def connect(sensor):
     """Open this sensor's own connection to IoT Hub, using the connection string from .env."""
 
     from azure.iot.device import IoTHubDeviceClient
 
     connection_string = os.getenv(sensor.env_var)
+
+    # Display error message since not connection string
     if not connection_string:
         sys.exit(f"Missing {sensor.env_var}. Copy .env.example to .env and fill it in.")
     client = IoTHubDeviceClient.create_from_connection_string(connection_string)
     client.connect()
     return client
 
-
+# Sending data to iot hub
 def send(client, reading):
     """Send one reading as a JSON message. Content type lets Stream Analytics parse it as JSON."""
     from azure.iot.device import Message
@@ -72,7 +74,7 @@ def send(client, reading):
     message.content_encoding = "utf-8"
     client.send_message(message)
 
-
+# console output of events
 def describe(reading):
     return (
         f"[{reading['timestamp']}] {reading['location']:<13} "
@@ -87,9 +89,12 @@ def main():
     parser.add_argument("--interval", type=float, help="seconds between readings (default: from config)")
     args = parser.parse_args()
 
+    # getting the environment variables
     load_dotenv()
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     interval = args.interval or config["sendIntervalSeconds"]
+    
+    # Sensor object per connection
     sensors = [Sensor(s, config["noise"], config["reversion"]) for s in config["sensors"]]
 
     if not args.dry_run:
@@ -99,6 +104,8 @@ def main():
 
     print(f"Sending a reading from each of {len(sensors)} sensors every {interval:g}s. Press Ctrl+C to stop.")
     sent = 0
+
+    # continuous cycle to generate output/event per device
     try:
         while True:
             started = time.monotonic()
